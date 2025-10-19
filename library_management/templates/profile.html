@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>👤 个人资料</h2>
+    <p>管理您的账户信息和安全设置</p>
+</div>
+
+<div class="stats-container" style="grid-template-columns: 1fr 1fr;">
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">📋 基本信息</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <label style="font-weight: 600; color: #7f8c8d;">用户名</label>
+                <div style="font-size: 1.1rem; padding: 0.5rem 0;">{{ user.username }}</div>
+            </div>
+
+            <div>
+                <label style="font-weight: 600; color: #7f8c8d;">真实姓名</label>
+                <div style="font-size: 1.1rem; padding: 0.5rem 0;">{{ user.name }}</div>
+            </div>
+
+            <div>
+                <label style="font-weight: 600; color: #7f8c8d;">证件号码</label>
+                <div style="font-size: 1.1rem; padding: 0.5rem 0;">{{ user.id_number }}</div>
+            </div>
+
+            <div>
+                <label style="font-weight: 600; color: #7f8c8d;">注册时间</label>
+                <div style="font-size: 1.1rem; padding: 0.5rem 0;">
+                    {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e0e0e0;">
+            <h4 style="color: #2c3e50; margin-bottom: 1rem;">📊 借阅统计</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="text-align: center; background: #e3f2fd; padding: 1rem; border-radius: 8px;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #3498db;">
+                        {{ user.borrow_records|length }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 0.9rem;">总借阅数</div>
+                </div>
+                <div style="text-align: center; background: #e8f5e8; padding: 1rem; border-radius: 8px;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #27ae60;">
+                        {{ user.borrow_records|selectattr('status', 'equalto', '借阅中')|list|length }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 0.9rem;">当前借阅</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">🔒 修改密码</h3>
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="current_password">当前密码</label>
+                <input type="password" id="current_password" name="current_password"
+                       class="form-control" required placeholder="请输入当前密码">
+            </div>
+
+            <div class="form-group">
+                <label for="new_password">新密码</label>
+                <input type="password" id="new_password" name="new_password"
+                       class="form-control" required placeholder="请输入新密码">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">确认新密码</label>
+                <input type="password" id="confirm_password" name="confirm_password"
+                       class="form-control" required placeholder="请再次输入新密码">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                更新密码
+            </button>
+        </form>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e0e0e0;">
+            <h4 style="color: #2c3e50; margin-bottom: 1rem;">💡 安全提示</h4>
+            <ul style="color: #7f8c8d; line-height: 1.6; font-size: 0.9rem;">
+                <li>建议使用包含字母、数字和特殊字符的强密码</li>
+                <li>定期更换密码可以增强账户安全性</li>
+                <li>不要将密码透露给他人</li>
+                <li>如发现异常活动，请立即修改密码</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

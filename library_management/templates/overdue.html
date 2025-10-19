@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}逾期记录 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>⏰ 逾期记录</h2>
+    <p>管理您的逾期图书，及时归还以避免影响后续借阅</p>
+</div>
+
+<div class="card">
+    {% if overdue_records %}
+        <div class="flash-error" style="margin-bottom: 2rem;">
+            <strong>⚠️ 注意：</strong> 您有 <strong>{{ overdue_records|length }}</strong> 本图书逾期未还，
+            请及时归还以便继续借阅其他图书。
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>图书信息</th>
+                    <th>借阅日期</th>
+                    <th>应还日期</th>
+                    <th>逾期天数</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in overdue_records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.book.title }}</strong>
+                        <br>
+                        <small style="color: #7f8c8d;">
+                            作者: {{ record.book.author }} | 出版社: {{ record.book.publisher }}
+                        </small>
+                    </td>
+                    <td>{{ record.borrow_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {{ record.due_date.strftime('%Y-%m-%d') }}
+                        <br>
+                        <small style="color: #e74c3c;">
+                            已超过 {{ record.overdue_days }} 天
+                        </small>
+                    </td>
+                    <td>
+                        <span class="overdue-badge" style="font-size: 1rem;">
+                            {{ record.overdue_days }} 天
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('return_book', record_id=record.id) }}"
+                           class="btn btn-danger"
+                           onclick="return confirm('确定要立即归还《{{ record.book.title }}》吗？')">
+                            📚 立即归还
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 1.5rem; margin-top: 2rem;">
+            <h4 style="color: #856404; margin-bottom: 1rem;">📝 逾期处理说明</h4>
+            <ul style="color: #856404; line-height: 1.6;">
+                <li>逾期图书需要归还后才能继续借阅新书</li>
+                <li>长期逾期可能会影响您的信用记录</li>
+                <li>如有特殊情况无法按时归还，请联系图书馆管理员</li>
+                <li>建议您设置提醒，避免图书逾期</li>
+            </ul>
+        </div>
+    {% else %}
+        <div class="no-data">
+            <div>🎉</div>
+            <p>恭喜！您目前没有逾期记录</p>
+            <p style="color: #27ae60; font-weight: bold;">继续保持良好的借阅习惯</p>
+            <a href="{{ url_for('books') }}" class="btn btn-primary" style="margin-top: 1rem;">
+                浏览更多图书
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

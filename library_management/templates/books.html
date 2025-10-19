@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}图书列表 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📖 图书列表</h2>
+    <p>浏览图书馆所有可用图书，选择您感兴趣的书籍进行借阅</p>
+</div>
+
+<!-- 搜索框 -->
+<div class="search-form">
+    <form method="GET" action="{{ url_for('books') }}">
+        <div class="search-row">
+            <div class="search-input">
+                <label for="search">搜索图书:</label>
+                <input type="text" id="search" name="search" value="{{ search_query }}"
+                       class="form-control" placeholder="输入书名、作者或出版社进行搜索...">
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary">🔍 搜索</button>
+                <a href="{{ url_for('books') }}" class="btn">🔄 重置</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    {% if books %}
+        <div style="margin-bottom: 1rem; color: #7f8c8d;">
+            共找到 <strong>{{ books|length }}</strong> 本图书
+            {% if search_query %}
+                ，搜索词: "<strong>{{ search_query }}</strong>"
+            {% endif %}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>书名</th>
+                    <th>作者</th>
+                    <th>出版社</th>
+                    <th>ISBN</th>
+                    <th>库存状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>
+                        <strong>{{ book.title }}</strong>
+                        {% if book.available_copies == 0 %}
+                            <br><span style="color: #e74c3c; font-size: 0.8rem;">🔴 暂无库存</span>
+                        {% elif book.available_copies < 3 %}
+                            <br><span style="color: #f39c12; font-size: 0.8rem;">🟡 库存紧张</span>
+                        {% else %}
+                            <br><span style="color: #27ae60; font-size: 0.8rem;">🟢 库存充足</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.publisher }}</td>
+                    <td>
+                        <code>{{ book.isbn }}</code>
+                    </td>
+                    <td>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.2rem; font-weight: bold;
+                                      color: {% if book.available_copies > 0 %}#27ae60{% else %}#e74c3c{% endif %}">
+                                {{ book.available_copies }}/{{ book.total_copies }}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #7f8c8d;">
+                                可借/总数
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if book.available_copies > 0 %}
+                            <form method="POST" action="{{ url_for('borrow_book', book_id=book.id) }}"
+                                  style="display: inline;">
+                                <button type="submit" class="btn btn-primary"
+                                        onclick="return confirm('确定要借阅《{{ book.title }}》吗？')">
+                                    📚 借阅
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn" disabled style="background: #95a5a6; color: white;">
+                                ❌ 已借完
+                            </button>
+                            <br>
+                            <small style="color: #7f8c8d;">可预约等待</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="no-data">
+            <div>🔍</div>
+            <p>没有找到相关图书</p>
+            {% if search_query %}
+                <p>请尝试其他搜索关键词</p>
+                <a href="{{ url_for('books') }}" class="btn btn-primary" style="margin-top: 1rem;">
+                    查看所有图书
+                </a>
+            {% else %}
+                <p>图书馆暂无图书数据</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% if not search_query and books %}
+<div class="card">
+    <h3 style="color: #2c3e50; margin-bottom: 1rem;">💡 借阅提示</h3>
+    <ul style="color: #7f8c8d; line-height: 1.8;">
+        <li>每次借阅期限为 <strong>30天</strong>，请按时归还</li>
+        <li>如有逾期未还图书，将无法借阅新书</li>
+        <li>请爱护图书，如有损坏需照价赔偿</li>
+        <li>每人最多可同时借阅 <strong>5本</strong> 图书</li>
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

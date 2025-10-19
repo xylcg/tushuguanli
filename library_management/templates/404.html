@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}页面未找到 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <div style="font-size: 6rem; margin-bottom: 2rem;">🔍</div>
+    <h1 style="font-size: 3rem; color: #2c3e50; margin-bottom: 1rem;">404 - 页面未找到</h1>
+    <p style="font-size: 1.2rem; color: #7f8c8d; margin-bottom: 3rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+        抱歉，您访问的页面不存在。可能是页面已被移除或网址输入错误。
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            🏠 返回首页
+        </a>
+        <a href="{{ url_for('books') }}" class="btn btn-success">
+            📖 浏览图书
+        </a>
+        <button onclick="history.back()" class="btn">
+            ↩️ 返回上页
+        </button>
+    </div>
+</div>
+{% endblock %}

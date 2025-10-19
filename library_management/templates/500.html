@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}服务器错误 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <div style="font-size: 6rem; margin-bottom: 2rem;">⚠️</div>
+    <h1 style="font-size: 3rem; color: #2c3e50; margin-bottom: 1rem;">500 - 服务器内部错误</h1>
+    <p style="font-size: 1.2rem; color: #7f8c8d; margin-bottom: 3rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+        抱歉，服务器遇到了问题，无法完成您的请求。请稍后重试，或联系系统管理员。
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            🏠 返回首页
+        </a>
+        <button onclick="location.reload()" class="btn btn-warning">
+            🔄 重新加载
+        </button>
+    </div>
+
+    <div style="margin-top: 3rem; padding: 2rem; background: #f8f9fa; border-radius: 8px; max-width: 500px; margin-left: auto; margin-right: auto;">
+        <h4 style="color: #2c3e50; margin-bottom: 1rem;">需要帮助？</h4>
+        <p style="color: #7f8c8d; margin-bottom: 1rem;">
+            如果问题持续存在，请联系图书馆管理员或技术支持。
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <span style="background: #3498db; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                📞 技术支持
+            </span>
+            <span style="background: #27ae60; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                📧 联系管理员
+            </span>
+        </div>
+    </div>
+</div>
+{% endblock %}

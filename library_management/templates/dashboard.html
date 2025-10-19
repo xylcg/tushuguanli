@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🏠 个人中心</h2>
+    <p>欢迎回来，{{ session.name }}！这里是您的借阅概览</p>
+</div>
+
+<!-- 统计卡片 -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-label">总借阅数</div>
+        <div class="stat-number">{{ total_borrowed }}</div>
+        <div>📚 累计借阅</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">当前借阅</div>
+        <div class="stat-number">{{ current_borrowed }}</div>
+        <div>⏳ 正在阅读</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">逾期数量</div>
+        <div class="stat-number">{{ overdue_count }}</div>
+        <div>⚠️ 需要关注</div>
+    </div>
+</div>
+
+<!-- 快速操作 -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem; color: #2c3e50;">🚀 快速操作</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ url_for('books') }}" class="btn btn-primary">
+            📖 浏览图书
+        </a>
+        {% if overdue_count > 0 %}
+            <a href="{{ url_for('overdue_management') }}" class="btn btn-danger">
+                ⏰ 处理逾期 ({{ overdue_count }})
+            </a>
+        {% endif %}
+        <a href="{{ url_for('profile') }}" class="btn btn-success">
+            👤 个人资料
+        </a>
+    </div>
+</div>
+
+<!-- 最近借阅记录 -->
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">📋 最近借阅记录</h3>
+
+    {% if borrow_records %}
+        <table>
+            <thead>
+                <tr>
+                    <th>图书名称</th>
+                    <th>借阅日期</th>
+                    <th>应还日期</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in borrow_records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.book.title }}</strong>
+                        <br>
+                        <small style="color: #7f8c8d;">作者: {{ record.book.author }}</small>
+                    </td>
+                    <td>{{ record.borrow_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {{ record.due_date.strftime('%Y-%m-%d') }}
+                        {% if record.is_overdue() %}
+                            <br><span class="overdue-badge">逾期 {{ record.overdue_days() }} 天</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.is_overdue() %}
+                            <span class="status-badge status-overdue">逾期</span>
+                        {% elif record.status == '借阅中' %}
+                            <span class="status-badge status-borrowing">借阅中</span>
+                        {% else %}
+                            <span class="status-badge status-returned">已归还</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.status == '借阅中' %}
+                            <a href="{{ url_for('return_book', record_id=record.id) }}"
+                               class="btn btn-success btn-sm"
+                               onclick="return confirm('确定要归还《{{ record.book.title }}》吗？')">
+                                归还
+                            </a>
+                        {% else %}
+                            <span style="color: #7f8c8d;">已处理</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if total_borrowed > 10 %}
+            <div style="text-align: center; margin-top: 1rem;">
+                <a href="{{ url_for('books') }}" class="btn btn-primary">
+                    查看全部借阅记录
+                </a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-data">
+            <div>📚</div>
+            <p>暂无借阅记录</p>
+            <a href="{{ url_for('books') }}" class="btn btn-primary" style="margin-top: 1rem;">
+                去借阅第一本书
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
